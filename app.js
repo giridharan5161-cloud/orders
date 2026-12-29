@@ -6,7 +6,7 @@
   const STAFF_BASE = "food_order_staff_v2";
   const MENU_BASE = "food_order_shared_menu_v3";
   const SESSION_KEY = "food_order_session_v2";
-  const THEME_KEY = "food_order_theme_v2";
+  const THEME_KEY = "food_order_theme_v3";
   const CLOUD_CFG_KEY = "food_order_cloud_cfg_v1";
   const TAX_BASE = "food_order_tax_v1";
 
@@ -1021,7 +1021,7 @@
 
   // ==================== THEME & CLOCK ====================
   function initTheme() {
-    applyTheme(localStorage.getItem(THEME_KEY) || "dark");
+    applyTheme(localStorage.getItem(THEME_KEY) || "light");
   }
 
   function applyTheme(theme) {
