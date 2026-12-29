@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1b44" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="OrderNote" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <title>OrderNote — Restaurant Order Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- ==================== LOGIN SCREEN ==================== -->
+  <section id="loginView" class="login-screen" aria-label="Staff Login">
+    <div class="login-shell">
+      <div class="login-brand-panel">
+        <div class="login-brand-top">
+          <div class="brand-logo brand-logo-lg" aria-hidden="true">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/>
+              <path d="M7 2v20"/>
+              <path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>
+            </svg>
+          </div>
+          <div>
+            <h1>OrderNote</h1>
+            <p class="login-tagline">Fast Food Order-Taking Dashboard</p>
+          </div>
+        </div>
+
+        <div class="login-highlights">
+          <div class="highlight-item">
+            <span class="highlight-dot"></span>
+            <div>
+              <strong>Custom Staff Sign In</strong>
+              <p>No predefined names — enter any staff name and role (Waiter, TL, or Manager) to start.</p>
+            </div>
+          </div>
+          <div class="highlight-item">
+            <span class="highlight-dot"></span>
+            <div>
+              <strong>Full Access for Everyone</strong>
+              <p>Every team member can take orders, browse the Menu, and open Manage freely.</p>
+            </div>
+          </div>
+          <div class="highlight-item">
+            <span class="highlight-dot"></span>
+            <div>
+              <strong>Mobile &amp; Desktop Ready</strong>
+              <p>Designed for quick phone order-taking on the floor and wide counter screens.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="login-card">
+        <div class="login-card-head">
+          <h2>Staff Sign In</h2>
+          <p>Enter your name and role to open the dashboard</p>
+        </div>
+
+        <!-- Custom Login Form (Primary) -->
+        <form id="loginForm" class="login-form" autocomplete="off">
+          <div class="field-group">
+            <label class="field-label" for="loginWorkspaceSelect">Restaurant / Workspace</label>
+            <select id="loginWorkspaceSelect" class="input"></select>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="loginName">Your Name</label>
+            <input
+              type="text"
+              id="loginName"
+              class="input"
+              placeholder="Enter your name..."
+              required
+            />
+          </div>
+
+          <div class="login-row-2">
+            <div class="field-group">
+              <label class="field-label" for="loginRoleSelect">Role</label>
+              <select id="loginRoleSelect" class="input">
+                <option value="Waiter">Waiter</option>
+                <option value="TL">Team Leader (TL)</option>
+                <option value="Manager">Manager</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="loginPin">PIN (Optional)</label>
+              <input
+                type="password"
+                id="loginPin"
+                class="input"
+                inputmode="numeric"
+                maxlength="6"
+                placeholder="Any or blank"
+              />
+            </div>
+          </div>
+
+          <button type="submit" class="btn-primary btn-full">
+            <span>Enter Dashboard</span>
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+            </svg>
+          </button>
+        </form>
+
+        <!-- Saved Custom Staff (appears only after users are added) -->
+        <div id="savedStaffSection" class="hidden">
+          <div class="login-divider"><span>quick sign in (saved staff)</span></div>
+          <div id="quickStaffGrid" class="quick-staff-grid"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MAIN APP SHELL ==================== -->
+  <div id="appShell" class="hidden">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-logo" aria-hidden="true">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/>
+              <path d="M7 2v20"/>
+              <path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>
+            </svg>
+          </div>
+          <div>
+            <h1 id="brandWorkspaceTitle">OrderNote</h1>
+            <div class="ws-header-switch">
+              <select id="headerWorkspaceSelect" class="ws-select-mini" aria-label="Switch workspace"></select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Screen Switcher (Accessible to All Users) -->
+        <nav class="screen-nav" aria-label="Dashboard screens">
+          <button type="button" class="nav-pill active" data-screen="orders">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
+              <rect width="8" height="4" x="8" y="2" rx="1" ry="1"/>
+            </svg>
+            <span>Orders</span>
+          </button>
+          <button type="button" class="nav-pill" data-screen="menu">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+            </svg>
+            <span>Menu</span>
+          </button>
+          <button type="button" class="nav-pill" data-screen="manager">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/>
+            </svg>
+            <span>Manage</span>
+          </button>
+        </nav>
+
+        <div class="topbar-right">
+          <button type="button" id="pwaInstallBtn" class="btn-install-pwa hidden" title="Install as App">
+            📲 Install
+          </button>
+          <span id="syncStatusPill" class="sync-pill" title="Multi-user sync status">Local</span>
+          <div class="live-clock" id="liveClock" aria-label="Current time">--:--</div>
+
+          <div class="user-badge" id="userBadge">
+            <span class="user-avatar" id="userAvatar">A</span>
+            <div class="user-info">
+              <strong id="userNameDisplay">Arun</strong>
+              <span id="userRoleDisplay">Waiter</span>
+            </div>
+          </div>
+
+          <button type="button" id="themeToggle" class="icon-btn" title="Toggle Dark/Light Theme" aria-label="Toggle theme">
+            <svg id="iconSun" class="hidden" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
+            </svg>
+            <svg id="iconMoon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+            </svg>
+          </button>
+
+          <button type="button" id="logoutBtn" class="icon-btn icon-btn-logout" title="Switch User / Logout" aria-label="Logout">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Screen Switcher Strip -->
+      <div class="mobile-screen-nav" aria-label="Mobile screens">
+        <button type="button" class="nav-pill active" data-screen="orders">Orders</button>
+        <button type="button" class="nav-pill" data-screen="menu">Menu</button>
+        <button type="button" class="nav-pill" data-screen="manager">Manage</button>
+      </div>
+    </header>
+
+    <!-- Summary KPI Strip -->
+    <section class="kpi-strip" aria-label="Order summary">
+      <div class="kpi-card kpi-active">
+        <div class="kpi-icon"><span class="pulse-dot"></span></div>
+        <div class="kpi-meta">
+          <span class="kpi-label">Active Orders</span>
+          <strong id="statActive" class="kpi-value">0</strong>
+        </div>
+      </div>
+
+      <div class="kpi-card kpi-items">
+        <div class="kpi-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 5H2v7l6.29 6.29c.94.94 2.48.94 3.42 0l3.58-3.58c.94-.94.94-2.48 0-3.42L9 5Z"/>
+            <path d="M6 9.01V9"/>
+          </svg>
+        </div>
+        <div class="kpi-meta">
+          <span class="kpi-label">Active Items</span>
+          <strong id="statItems" class="kpi-value">0</strong>
+        </div>
+      </div>
+
+      <div class="kpi-card kpi-done">
+        <div class="kpi-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 6 9 17l-5-5"/>
+          </svg>
+        </div>
+        <div class="kpi-meta">
+          <span class="kpi-label">Completed</span>
+          <strong id="statDone" class="kpi-value">0</strong>
+        </div>
+      </div>
+    </section>
+
+    <!-- Mobile Backdrop for Sheet -->
+    <div id="sheetBackdrop" class="sheet-backdrop hidden" aria-hidden="true"></div>
+
+    <!-- Main Content Grid -->
+    <main class="layout" id="mainLayout">
+      <!-- Left Sidebar (Desktop) / Bottom Sheet (Mobile): Order Composer -->
+      <aside id="composerPanel" class="composer-panel" aria-labelledby="composerTitle">
+        <div class="sheet-handle" aria-hidden="true"></div>
+        <div class="composer-hero">
+          <div>
+            <span class="composer-eyebrow">QUICK ENTRY</span>
+            <h2 id="composerTitle">New Order Note</h2>
+          </div>
+          <div class="composer-hero-actions">
+            <button type="button" id="cancelEditBtn" class="btn-pill-danger hidden">Cancel</button>
+            <button type="button" id="closeSheetBtn" class="icon-btn-close" aria-label="Close form">✕</button>
+          </div>
+        </div>
+
+        <form id="orderForm" class="composer-body" autocomplete="off">
+          <input type="hidden" id="editingOrderId" value="" />
+
+          <!-- Order Type Cards -->
+          <div class="field-group">
+            <label class="field-label">Order Type</label>
+            <div class="type-grid" role="radiogroup" aria-label="Order Type">
+              <button type="button" class="type-card active" data-type="Dine-In">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>
+                </svg>
+                <span>Dine-In</span>
+              </button>
+              <button type="button" class="type-card" data-type="Takeaway">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>
+                </svg>
+                <span>Takeaway</span>
+              </button>
+              <button type="button" class="type-card" data-type="Delivery">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="18.5" cy="17.5" r="3.5"/><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="15" cy="5" r="1"/><path d="M12 17.5V14l-3-3 4-3 2 3h2"/>
+                </svg>
+                <span>Delivery</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Table / Customer Reference -->
+          <div class="field-group">
+            <label class="field-label" for="orderRef">Table / Customer</label>
+            <input
+              type="text"
+              id="orderRef"
+              class="input"
+              placeholder="e.g., Table 4, Parcel #2, Karthik"
+              required
+            />
+            <div class="quick-chips" aria-label="Quick table presets">
+              <button type="button" class="chip" data-ref="Table 1">T1</button>
+              <button type="button" class="chip" data-ref="Table 2">T2</button>
+              <button type="button" class="chip" data-ref="Table 3">T3</button>
+              <button type="button" class="chip" data-ref="Table 4">T4</button>
+              <button type="button" class="chip" data-ref="Table 5">T5</button>
+              <button type="button" class="chip" data-ref="Table 6">T6</button>
+              <button type="button" class="chip chip-accent" data-ref="Parcel">Parcel</button>
+            </div>
+          </div>
+
+          <!-- Assigned Staff (Anyone can pick or keep current) -->
+          <div class="field-group">
+            <label class="field-label" for="orderStaffSelect">Taken By (Staff)</label>
+            <select id="orderStaffSelect" class="input"></select>
+          </div>
+
+          <!-- Add Food / Beverage Items + Shared Quick Menu -->
+          <div class="field-group">
+            <div class="field-label-row">
+              <label class="field-label" for="itemNameInput">Menu Items (Separate Food &amp; Beverage)</label>
+              <button type="button" id="openMenuScreenLink" class="link-mini">Manage Menu</button>
+            </div>
+
+            <!-- Food vs Beverage Section Switcher in Composer -->
+            <div class="section-switch" role="tablist" aria-label="Menu section">
+              <button type="button" class="section-switch-btn active" data-composer-section="Food">🍽️ Food</button>
+              <button type="button" class="section-switch-btn" data-composer-section="Beverage">🍹 Beverage</button>
+            </div>
+
+            <div class="item-adder">
+              <input
+                type="text"
+                id="itemNameInput"
+                class="input"
+                placeholder="Search Food menu or type new item..."
+              />
+              <div class="item-adder-controls">
+                <div class="qty-stepper" aria-label="Quantity">
+                  <button type="button" id="qtyMinus" class="qty-btn" aria-label="Decrease quantity">−</button>
+                  <span id="qtyValue" class="qty-val">1</span>
+                  <button type="button" id="qtyPlus" class="qty-btn" aria-label="Increase quantity">+</button>
+                </div>
+                <button type="button" id="addItemBtn" class="btn-add">
+                  <span>+ Add</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Instant Save Missing Item Prompt -->
+            <div id="missingMenuPrompt" class="missing-menu-prompt hidden">
+              <span id="missingMenuText">Not in menu yet</span>
+              <button type="button" id="quickSaveToMenuBtn" class="btn-save-menu">+ Save to Menu &amp; Add</button>
+            </div>
+
+            <!-- Tap-to-add Shared Menu Chips -->
+            <div id="composerMenuChips" class="menu-quick-chips" aria-label="Quick menu items"></div>
+
+            <ul id="draftItemsList" class="draft-items" aria-live="polite"></ul>
+          </div>
+
+          <!-- Special Note -->
+          <div class="field-group">
+            <label class="field-label" for="orderNote">Special Note</label>
+            <textarea
+              id="orderNote"
+              class="textarea"
+              rows="2"
+              placeholder="Less spicy, extra sambar, pack separately..."
+            ></textarea>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" id="saveOrderBtn" class="btn-primary">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/>
+              </svg>
+              <span id="saveOrderLabel">Save Order Note</span>
+            </button>
+            <button type="button" id="resetFormBtn" class="btn-ghost">Reset</button>
+          </div>
+        </form>
+      </aside>
+
+      <!-- ==================== SCREEN 1: ORDERS BOARD ==================== -->
+      <section id="screenOrders" class="board-panel screen-view" aria-label="Orders Board">
+        <div class="board-toolbar">
+          <div class="filter-tabs" role="tablist" aria-label="Filter orders">
+            <button type="button" class="tab-btn active" data-filter="active" role="tab" aria-selected="true">
+              Active <span class="tab-count" id="tabCountActive">0</span>
+            </button>
+            <button type="button" class="tab-btn" data-filter="done" role="tab" aria-selected="false">
+              Done <span class="tab-count" id="tabCountDone">0</span>
+            </button>
+            <button type="button" class="tab-btn" data-filter="all" role="tab" aria-selected="false">
+              All <span class="tab-count" id="tabCountAll">0</span>
+            </button>
+          </div>
+
+          <div class="board-controls">
+            <select id="deptFilterSelect" class="input staff-filter-select" aria-label="Filter by Food or Beverage">
+              <option value="all">Food &amp; Beverage</option>
+              <option value="Food">🍽️ Food Orders</option>
+              <option value="Beverage">🍹 Beverage Orders</option>
+            </select>
+
+            <select id="staffFilterSelect" class="input staff-filter-select" aria-label="Filter by staff">
+              <option value="all">All Staff</option>
+            </select>
+
+            <div class="search-wrap">
+              <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+              </svg>
+              <input
+                type="search"
+                id="searchInput"
+                class="input search-input"
+                placeholder="Search table, item, staff..."
+                aria-label="Search orders"
+              />
+            </div>
+
+            <button type="button" id="clearDoneBtn" class="btn-ghost btn-sm" title="Remove completed orders">
+              Clear Done
+            </button>
+          </div>
+        </div>
+
+        <div id="ordersGrid" class="orders-grid" aria-live="polite"></div>
+
+        <div id="emptyState" class="empty-state hidden">
+          <div class="empty-illustration" aria-hidden="true">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>
+              <rect width="8" height="4" x="8" y="2" rx="1" ry="1"/>
+              <path d="M9 12h6"/><path d="M9 16h4"/>
+            </svg>
+          </div>
+          <h3 id="emptyTitle">No active order notes</h3>
+          <p id="emptyDesc">Create a new order note and it will appear right here.</p>
+        </div>
+      </section>
+
+      <!-- ==================== SCREEN 2: MY DIGIMENU-STYLE SHARED MENU ==================== -->
+      <section id="screenMenu" class="board-panel screen-view hidden" aria-label="Shared Menu Manager">
+        <div class="section-head">
+          <div>
+            <h2>The Square — Digital Menu</h2>
+            <p class="section-sub">Browse Food &amp; Beverage categories, tap + ADD to build an order note, or add missing dishes.</p>
+          </div>
+          <div class="section-head-actions">
+            <button type="button" id="toggleAddMenuBtn" class="btn-primary btn-sm-primary">+ New Dish</button>
+            <label class="btn-ghost btn-sm import-csv-btn" title="Import CSV into current section (auto-deduplicated)">
+              📥 Import
+              <input type="file" id="importMenuCsvInput" accept=".csv,text/csv" class="hidden" />
+            </label>
+            <button type="button" id="exportMenuCsvBtn" class="btn-ghost btn-sm" title="Export current section as CSV">
+              📤 Export
+            </button>
+          </div>
+        </div>
+
+        <!-- Collapsible Quick Add Missing Menu Item Card -->
+        <div id="addMenuDrawer" class="panel-card hidden">
+          <div class="panel-card-head">
+            <h3 id="addMenuCardTitle">Add New / Missing Food Item</h3>
+            <span id="menuCountBadge" class="pill-note">0 Items · Auto-Dedupe</span>
+          </div>
+          <form id="addMenuForm" class="inline-menu-form" autocomplete="off">
+            <input
+              type="text"
+              id="newMenuItemName"
+              class="input"
+              placeholder="Dish or drink name..."
+              required
+            />
+            <input
+              type="text"
+              id="newMenuItemCat"
+              class="input menu-cat-input"
+              list="menuCategorySuggestions"
+              placeholder="Category (e.g., Mains, Beer)"
+            />
+            <datalist id="menuCategorySuggestions"></datalist>
+            <input
+              type="text"
+              id="newMenuItemPrice"
+              class="input menu-price-input"
+              placeholder="Price ₹"
+            />
+            <label class="file-upload-pill" title="Upload dish photo (optional — auto image used if empty)">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>
+              </svg>
+              <span id="newMenuPhotoLabel">Photo (Auto)</span>
+              <input type="file" id="newMenuItemPhoto" accept="image/*" class="hidden" />
+            </label>
+            <button type="submit" class="btn-primary btn-sm-primary">Save Item</button>
+          </form>
+        </div>
+
+        <!-- Sticky DigiMenu Controls Bar -->
+        <div class="digimenu-sticky-bar">
+          <!-- Food vs Beverage Main Tabs -->
+          <div class="menu-section-tabs" role="tablist" aria-label="Food or Beverage Menu">
+            <button type="button" class="menu-sec-tab active" data-menu-section="Food">
+              🍽️ Food <span class="tab-count" id="menuCountFood">0</span>
+            </button>
+            <button type="button" class="menu-sec-tab" data-menu-section="Beverage">
+              🍹 Beverage <span class="tab-count" id="menuCountBev">0</span>
+            </button>
+          </div>
+
+          <!-- Search + Veg/Non-Veg Pills -->
+          <div class="digimenu-filter-row">
+            <div class="search-wrap digimenu-search">
+              <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+              </svg>
+              <input
+                type="search"
+                id="menuSearchInput"
+                class="input search-input"
+                placeholder="Search dishes, drinks, ingredients..."
+                aria-label="Search shared menu"
+              />
+            </div>
+
+            <div class="diet-filter-pills" id="dietFilterPills">
+              <button type="button" class="diet-pill active" data-diet="all">All</button>
+              <button type="button" class="diet-pill" data-diet="Veg"><span class="veg-box"><span></span></span> Veg</button>
+              <button type="button" class="diet-pill" data-diet="Non-Veg"><span class="nonveg-box"><span></span></span> Non-Veg</button>
+            </div>
+          </div>
+
+          <!-- Swipeable Category Pills -->
+          <div class="menu-cat-tabs digimenu-cat-rail" id="menuCatTabs"></div>
+        </div>
+
+        <!-- Grouped Category Sections (My DigiMenu Style) -->
+        <div id="sharedMenuGrid" class="digimenu-sections"></div>
+      </section>
+
+      <!-- ==================== SCREEN 3: MANAGE SCREEN ==================== -->
+      <section id="screenManager" class="board-panel screen-view hidden" aria-label="Manage Overview Screen">
+        <div class="section-head">
+          <div>
+            <h2>Manage — Shift Overview &amp; Staff Control</h2>
+            <p class="section-sub">Full order breakdown, custom staff list, and shift export (accessible to all users).</p>
+          </div>
+          <div class="section-head-actions">
+            <button type="button" id="exportShiftBtn" class="btn-ghost btn-sm">Copy Shift Summary</button>
+            <button type="button" id="mgrClearDoneBtn" class="btn-ghost btn-sm">Clear Done</button>
+          </div>
+        </div>
+
+        <!-- Multi-Workspace / Property Manager Card -->
+        <div class="panel-card">
+          <div class="panel-card-head">
+            <h3>🏢 Workspaces / Properties</h3>
+            <span id="workspaceCountBadge" class="pill-note">1 Property</span>
+          </div>
+          <p class="section-sub" style="margin-bottom:12px;">
+            Create unlimited restaurants or branches. Each property has its own separate Orders, Menu, Staff, GST &amp; Live Sync room.
+          </p>
+          <form id="addWorkspaceForm" class="inline-menu-form" autocomplete="off">
+            <input
+              type="text"
+              id="newWorkspaceName"
+              class="input"
+              placeholder="New property / restaurant name (e.g., Rooftop Lounge)"
+              required
+            />
+            <select id="newWorkspaceMenuMode" class="input menu-cat-input">
+              <option value="default">Load CSV Menu</option>
+              <option value="blank">Start Blank Menu</option>
+            </select>
+            <button type="submit" class="btn-primary btn-sm-primary">+ Add Property</button>
+          </form>
+          <ul id="workspaceListEl" class="roster-list" style="margin-top:12px;"></ul>
+        </div>
+
+        <!-- Tax / GST Settings Card (Editable CGST & SGST) -->
+        <div class="panel-card">
+          <div class="panel-card-head">
+            <h3>🧾 Tax / GST Settings (Auto-Calculated)</h3>
+            <span id="gstSummaryBadge" class="pill-note">CGST 9% + SGST 9% = 18%</span>
+          </div>
+          <form id="gstSettingsForm" class="inline-menu-form" autocomplete="off">
+            <div class="gst-input-group">
+              <label class="field-label" for="cgstRateInput">CGST (%)</label>
+              <input type="number" id="cgstRateInput" class="input" min="0" max="50" step="0.5" value="9" />
+            </div>
+            <div class="gst-input-group">
+              <label class="field-label" for="sgstRateInput">SGST (%)</label>
+              <input type="number" id="sgstRateInput" class="input" min="0" max="50" step="0.5" value="9" />
+            </div>
+            <button type="submit" class="btn-primary btn-sm-primary" style="align-self:flex-end;">Save GST</button>
+          </form>
+          <div class="quick-chips" style="margin-top:10px;" aria-label="GST presets">
+            <button type="button" class="chip gst-preset" data-cgst="9" data-sgst="9">18% (9+9)</button>
+            <button type="button" class="chip gst-preset" data-cgst="2.5" data-sgst="2.5">5% (2.5+2.5)</button>
+            <button type="button" class="chip gst-preset" data-cgst="6" data-sgst="6">12% (6+6)</button>
+            <button type="button" class="chip gst-preset" data-cgst="0" data-sgst="0">0% (Off)</button>
+          </div>
+        </div>
+
+        <!-- Multi-User Live Cloud Sync Card (For Web Hosting) -->
+        <div class="panel-card">
+          <div class="panel-card-head">
+            <h3>🌐 Multi-User Live Cloud Sync (Web Hosting)</h3>
+            <span id="cloudSyncBadge" class="pill-note">Local Only</span>
+          </div>
+          <p class="section-sub" style="margin-bottom:12px;">
+            Connect a free Firebase Realtime Database URL so multiple waiters &amp; managers on different phones/systems share the exact same live Orders &amp; Menu simultaneously.
+          </p>
+          <form id="cloudSyncForm" class="inline-menu-form" autocomplete="off">
+            <input
+              type="url"
+              id="cloudDbUrlInput"
+              class="input"
+              placeholder="https://your-project-default-rtdb.firebaseio.com"
+            />
+            <input
+              type="text"
+              id="cloudRoomInput"
+              class="input menu-cat-input"
+              placeholder="Branch ID (e.g., the-square)"
+              value="the-square"
+            />
+            <button type="submit" class="btn-primary btn-sm-primary">Connect Live</button>
+            <button type="button" id="cloudDisconnectBtn" class="btn-ghost btn-sm hidden">Disconnect</button>
+          </form>
+        </div>
+
+        <!-- Order Type Breakdown -->
+        <div class="mgr-grid-2">
+          <div class="panel-card">
+            <div class="panel-card-head">
+              <h3>Order Type Breakdown</h3>
+              <span id="mgrTotalOrdersBadge" class="pill-note">0 Total</span>
+            </div>
+            <div id="mgrBreakdownBars" class="breakdown-list"></div>
+          </div>
+
+          <!-- Staff Roster Management -->
+          <div class="panel-card">
+            <div class="panel-card-head">
+              <h3>Manage Staff Roster</h3>
+              <span class="pill-note">Add Waiter, TL, or Manager</span>
+            </div>
+            <form id="addStaffForm" class="inline-staff-form" autocomplete="off">
+              <input type="text" id="newStaffName" class="input" placeholder="Staff name..." required />
+              <select id="newStaffRole" class="input">
+                <option value="Waiter">Waiter</option>
+                <option value="TL">TL</option>
+                <option value="Manager">Manager</option>
+              </select>
+              <button type="submit" class="btn-add btn-add-sm">+ Add</button>
+            </form>
+            <ul id="mgrStaffRoster" class="roster-list"></ul>
+          </div>
+        </div>
+
+        <!-- Full Shift Order Log Table -->
+        <div class="panel-card">
+          <div class="panel-card-head">
+            <h3>Complete Shift Order Log</h3>
+            <span class="pill-note">Edit, Done, or Delete any order directly</span>
+          </div>
+          <div class="table-scroll">
+            <table class="order-log-table">
+              <thead>
+                <tr>
+                  <th>Order</th>
+                  <th>Table / Ref</th>
+                  <th>Type</th>
+                  <th>Items &amp; Notes</th>
+                  <th>Taken By</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="mgrLogBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Floating Sticky Order Cart Bar (My DigiMenu Style) -->
+    <div id="floatingCartBar" class="floating-cart-bar hidden" role="region" aria-label="Current Order Selection">
+      <div class="floating-cart-info">
+        <strong id="cartBarCount">0 Items</strong>
+        <span id="cartBarTotal">₹0</span>
+      </div>
+      <button type="button" id="cartBarOpenBtn" class="floating-cart-btn">
+        <span>View &amp; Save Order</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Mobile Bottom Action Bar -->
+    <div class="mobile-bar">
+      <button type="button" id="mobileNewBtn" class="mobile-new-btn">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 12h14"/><path d="M12 5v14"/>
+        </svg>
+        <span>Take New Order</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== FULL MENU ITEM EDIT MODAL ==================== -->
+  <div id="editMenuModal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="editMenuModalTitle">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="editMenuModalTitle">Edit Menu Item</h3>
+        <button type="button" id="closeEditMenuModal" class="icon-btn-close modal-close-btn" aria-label="Close">✕</button>
+      </div>
+
+      <form id="editMenuForm" class="modal-body" autocomplete="off">
+        <input type="hidden" id="editMenuId" value="" />
+
+        <div class="edit-photo-row">
+          <img id="editMenuPreview" class="edit-photo-preview" src="" alt="Item preview" />
+          <div class="edit-photo-controls">
+            <label class="btn-ghost btn-sm" style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+              📷 Upload Photo
+              <input type="file" id="editMenuPhotoInput" accept="image/*" class="hidden" />
+            </label>
+            <button type="button" id="editMenuResetPhotoBtn" class="btn-ghost btn-sm">✨ Auto Pick</button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">Quick Auto Photo Gallery (Tap to select)</label>
+          <div id="editAutoPhotoGallery" class="auto-photo-gallery"></div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="editMenuName">Item Name</label>
+          <input type="text" id="editMenuName" class="input" required />
+        </div>
+
+        <div class="modal-row-2">
+          <div class="field-group">
+            <label class="field-label" for="editMenuSection">Section</label>
+            <select id="editMenuSection" class="input">
+              <option value="Food">🍽️ Food</option>
+              <option value="Beverage">🍹 Beverage</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="editMenuCategory">Category</label>
+            <input type="text" id="editMenuCategory" class="input" list="menuCategorySuggestions" required />
+          </div>
+        </div>
+
+        <div class="modal-row-3">
+          <div class="field-group">
+            <label class="field-label" for="editMenuPrice">Price (₹)</label>
+            <input type="text" id="editMenuPrice" class="input" placeholder="e.g., 499" />
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="editMenuDiet">Diet</label>
+            <select id="editMenuDiet" class="input">
+              <option value="">None</option>
+              <option value="Veg">🟢 Veg</option>
+              <option value="Non-Veg">🔴 Non-Veg</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="editMenuAvailable">Status</label>
+            <select id="editMenuAvailable" class="input">
+              <option value="true">Available</option>
+              <option value="false">Out of Stock</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="editMenuDesc">Description</label>
+          <textarea id="editMenuDesc" class="textarea" rows="3" placeholder="Ingredients, portion size, spice info..."></textarea>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn-primary">Save Changes</button>
+          <button type="button" id="cancelEditMenuBtn" class="btn-ghost">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="menu-data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
