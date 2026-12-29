@@ -1,0 +1,4 @@
+# Ignore Excel & CSV menu source files
+*.csv
+*.xlsx
+*.xls
