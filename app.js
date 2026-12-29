@@ -61,37 +61,7 @@
     "Parcel", "Delivery",
   ];
 
-  const SAMPLE_ORDERS = [
-    {
-      id: "sample-1",
-      number: 101,
-      type: "Dine-In",
-      ref: "Table 3",
-      takenBy: "Arun (Waiter)",
-      items: [
-        { name: "Mutton Pallipalayam", qty: 1, section: "Food", checked: false },
-        { name: "Nico-style Chicken 65", qty: 1, section: "Food", checked: true },
-        { name: "Old Fashioned", qty: 2, section: "Beverage", checked: false },
-      ],
-      note: "Serve starters hot, less ice in drinks.",
-      status: "active",
-      createdAt: new Date(Date.now() - 5 * 60 * 1000).toISOString(),
-    },
-    {
-      id: "sample-2",
-      number: 102,
-      type: "Takeaway",
-      ref: "Parcel — Mani",
-      takenBy: "Priya (Waiter)",
-      items: [
-        { name: "Kal Dosa", qty: 2, section: "Food", checked: false },
-        { name: "Dakshin bhojanam", qty: 1, section: "Food", checked: false },
-      ],
-      note: "Pack chutneys & sambar separately.",
-      status: "active",
-      createdAt: new Date(Date.now() - 2 * 60 * 1000).toISOString(),
-    },
-  ];
+  const SAMPLE_ORDERS = [];
 
   // State
   let staffList = loadStaff();
@@ -627,11 +597,20 @@
   function loadOrders() {
     try {
       const raw = localStorage.getItem(wsKey(STORAGE_BASE));
-      if (raw !== null) return JSON.parse(raw);
-      const seed = activeWorkspaceId === "the-square" ? [...SAMPLE_ORDERS] : [];
-      localStorage.setItem(wsKey(STORAGE_BASE), JSON.stringify(seed));
-      localStorage.setItem(wsKey(COUNTER_BASE), seed.length ? "103" : "100");
-      return seed;
+      if (raw !== null) {
+        const parsed = JSON.parse(raw);
+        // Strip legacy sample orders (Arun/Priya) automatically
+        const cleaned = Array.isArray(parsed)
+          ? parsed.filter((o) => o && !String(o.id || "").startsWith("sample-"))
+          : [];
+        if (cleaned.length !== (Array.isArray(parsed) ? parsed.length : 0)) {
+          localStorage.setItem(wsKey(STORAGE_BASE), JSON.stringify(cleaned));
+        }
+        return cleaned;
+      }
+      localStorage.setItem(wsKey(STORAGE_BASE), JSON.stringify([]));
+      localStorage.setItem(wsKey(COUNTER_BASE), "100");
+      return [];
     } catch {
       return [];
     }
@@ -1104,6 +1083,8 @@
 
     populateStaffDropdowns();
     orderStaffSelect.value = staffLabel(staff);
+    currentStaffFilter = "all";
+    staffFilterSelect.value = "all";
 
     // Default landing screen (Orders for Waiters/TL, Manage for Manager)
     const defaultScreen = staff.role === "Manager" ? "manager" : "orders";
@@ -1141,7 +1122,7 @@
     const prevFilter = staffFilterSelect.value;
 
     orderStaffSelect.innerHTML = "";
-    staffFilterSelect.innerHTML = `<option value="all">All Staff</option>`;
+    staffFilterSelect.innerHTML = `<option value="all">All Staff (Everyone)</option>`;
 
     const labels = staffList.map(staffLabel);
     if (currentUser && !labels.includes(staffLabel(currentUser))) {
