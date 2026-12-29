@@ -2862,21 +2862,74 @@ body {
 
 @media (max-width: 640px) {
   .topbar-inner {
-    padding: 10px 14px;
-    gap: 10px;
+    padding: 9px 12px;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .brand {
+    gap: 8px;
+    flex: 1 1 auto;
+    min-width: 0;
   }
 
   .brand-logo {
-    width: 36px;
-    height: 36px;
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    flex-shrink: 0;
   }
 
   .brand h1 {
-    font-size: 1.02rem;
+    font-size: 0.96rem;
+    white-space: nowrap;
+  }
+
+  .ws-select-mini {
+    max-width: 126px;
+    font-size: 0.68rem;
+    padding: 2px 6px;
   }
 
   .subtitle {
     display: none;
+  }
+
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+    flex-shrink: 0;
+    margin-left: auto;
+  }
+
+  .sync-pill {
+    display: none;
+  }
+
+  .sync-pill.is-live {
+    display: inline-flex;
+    padding: 4px 7px;
+    font-size: 0.66rem;
+  }
+
+  .btn-install-pwa {
+    padding: 6px 9px;
+    font-size: 0.72rem;
+  }
+
+  .icon-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    flex-shrink: 0;
+  }
+
+  .user-avatar {
+    width: 26px;
+    height: 26px;
+    font-size: 0.74rem;
   }
 
   .kpi-strip {
