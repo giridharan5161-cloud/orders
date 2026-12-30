@@ -1,4 +1,4 @@
-const CACHE_NAME = "ordernote-pwa-v6";
+const CACHE_NAME = "ordernote-pwa-v7";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -35,8 +35,12 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET") return;
 
   const url = new URL(request.url);
-  // Skip live cloud sync API requests from service worker cache
-  if (url.hostname.includes("firebaseio.com") || url.hostname.includes("firebasedatabase.app")) {
+  // Skip live server API & cloud sync requests from service worker cache
+  if (
+    url.pathname.startsWith("/api/") ||
+    url.hostname.includes("firebaseio.com") ||
+    url.hostname.includes("firebasedatabase.app")
+  ) {
     return;
   }
 

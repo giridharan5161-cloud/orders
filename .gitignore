@@ -1,4 +1,6 @@
-# Ignore Excel & CSV menu source files
+# Ignore Excel & CSV menu source files and runtime DB data
 *.csv
 *.xlsx
 *.xls
+data/
+

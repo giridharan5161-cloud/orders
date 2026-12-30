@@ -44,6 +44,7 @@
 
   function saveWorkspaces() {
     localStorage.setItem(WORKSPACES_KEY, JSON.stringify(workspaces));
+    pushServerWorkspaces();
   }
 
   const DEFAULT_MENU = Array.isArray(window.THE_SQUARE_DEFAULT_MENU) && window.THE_SQUARE_DEFAULT_MENU.length
@@ -664,7 +665,9 @@
     resetComposer();
     renderAll();
 
-    if (cloudConfig && cloudConfig.url) {
+    if (serverSyncEnabled) {
+      pullFromServer(true);
+    } else if (cloudConfig && cloudConfig.url) {
       cloudConfig.room = activeWorkspaceId;
       saveCloudConfig(cloudConfig);
       startCloudSync(true);
@@ -757,11 +760,116 @@
     });
   }
 
-  // ==================== MULTI-USER CLOUD SYNC & PWA ====================
+  // ==================== LINUX SERVER REAL-TIME SYNC (SSE + REST) & CLOUD SYNC ====================
+  let serverSyncEnabled = false;
+  let sseSource = null;
   let cloudConfig = loadCloudConfig();
   let cloudPollTimer = null;
   let lastCloudHash = "";
   let deferredInstallPrompt = null;
+
+  async function pushServerWorkspaces() {
+    if (!serverSyncEnabled) return;
+    try {
+      await fetch("/api/workspaces", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(workspaces),
+      });
+    } catch {}
+  }
+
+  async function pullFromServer(silent = true) {
+    if (!serverSyncEnabled) return;
+    try {
+      const room = encodeURIComponent(activeWorkspaceId || "the-square");
+      const res = await fetch(`/api/state/${room}`, { cache: "no-store" });
+      if (!res.ok) return;
+      const payload = await res.json();
+
+      if (Array.isArray(payload.workspaces) && payload.workspaces.length > 0) {
+        workspaces = payload.workspaces;
+        localStorage.setItem(WORKSPACES_KEY, JSON.stringify(workspaces));
+        populateWorkspaceSelectors();
+      } else if (workspaces.length > 0) {
+        pushServerWorkspaces();
+      }
+
+      const data = payload.data;
+      if (!data) {
+        // Initialize this workspace room on server
+        await pushCloudKey("orders", orders);
+        await pushCloudKey("menu", menuItems);
+        await pushCloudKey("staff", staffList);
+        await pushCloudKey("tax", taxSettings);
+        return;
+      }
+
+      const hash = JSON.stringify(data);
+      if (hash === lastCloudHash) return;
+      lastCloudHash = hash;
+
+      if (Array.isArray(data.orders)) {
+        orders = data.orders;
+        localStorage.setItem(wsKey(STORAGE_BASE), JSON.stringify(orders));
+      }
+      if (Array.isArray(data.menu) && data.menu.length > 0) {
+        const { items } = dedupeMenuArray(data.menu);
+        menuItems = items;
+        localStorage.setItem(wsKey(MENU_BASE), JSON.stringify(menuItems));
+      }
+      if (Array.isArray(data.staff)) {
+        staffList = data.staff;
+        localStorage.setItem(wsKey(STAFF_BASE), JSON.stringify(staffList));
+        populateStaffDropdowns();
+        renderQuickStaffGrid();
+      }
+      if (data.tax && typeof data.tax === "object") {
+        taxSettings = {
+          cgst: Number(data.tax.cgst) || 0,
+          sgst: Number(data.tax.sgst) || 0,
+        };
+        localStorage.setItem(wsKey(TAX_BASE), JSON.stringify(taxSettings));
+        updateTaxUI();
+      }
+      renderAll();
+      if (!silent) showToast("Connected to Live Server!");
+    } catch {}
+  }
+
+  async function initLinuxServerSync() {
+    if (location.protocol === "file:") return false;
+    try {
+      const res = await fetch("/api/health", { cache: "no-store" });
+      if (!res.ok) return false;
+      const info = await res.json();
+      if (!info || !info.ok) return false;
+
+      serverSyncEnabled = true;
+      updateSyncUI(true, "🟢 Live Server");
+      await pullFromServer(true);
+
+      // Instant real-time updates via Server-Sent Events (SSE)
+      if ("EventSource" in window) {
+        if (sseSource) sseSource.close();
+        sseSource = new EventSource("/api/events");
+        sseSource.onmessage = (evt) => {
+          try {
+            const msg = JSON.parse(evt.data);
+            if (msg.type === "workspaces" || (msg.type === "update" && msg.room === activeWorkspaceId)) {
+              pullFromServer(true);
+            }
+          } catch {}
+        };
+      }
+      // Lightweight safety fallback poll every 8s in case proxy buffers SSE
+      clearInterval(cloudPollTimer);
+      cloudPollTimer = setInterval(() => pullFromServer(true), 8000);
+      return true;
+    } catch {
+      return false;
+    }
+  }
 
   function loadCloudConfig() {
     try {
@@ -786,22 +894,37 @@
     return key ? `${base}/ordernote/${room}/${key}.json` : `${base}/ordernote/${room}.json`;
   }
 
-  function updateSyncUI(connected) {
+  function updateSyncUI(connected, customLabel) {
     if (syncStatusPill) {
-      syncStatusPill.textContent = connected ? "🟢 Live Sync" : "Local";
+      syncStatusPill.textContent = connected ? (customLabel || "🟢 Live Sync") : "Local";
       syncStatusPill.classList.toggle("is-live", connected);
     }
     if (cloudSyncBadge) {
-      cloudSyncBadge.textContent = connected ? `Connected (${activeWorkspaceId})` : "Local Only";
+      cloudSyncBadge.textContent = serverSyncEnabled
+        ? `Linux Live Server (${activeWorkspaceId})`
+        : connected
+        ? `Connected (${activeWorkspaceId})`
+        : "Local Only";
     }
     if (cloudDisconnectBtn) {
-      cloudDisconnectBtn.classList.toggle("hidden", !connected);
+      cloudDisconnectBtn.classList.toggle("hidden", !connected || serverSyncEnabled);
     }
     if (cloudDbUrlInput) cloudDbUrlInput.value = cloudConfig.url || "";
     if (cloudRoomInput) cloudRoomInput.value = activeWorkspaceId;
   }
 
   async function pushCloudKey(key, data) {
+    if (serverSyncEnabled) {
+      try {
+        const room = encodeURIComponent(activeWorkspaceId || "the-square");
+        await fetch(`/api/state/${room}/${key}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data),
+        });
+      } catch {}
+      return;
+    }
     const endpoint = getCloudEndpoint(key);
     if (!endpoint) return;
     try {
@@ -2744,7 +2867,9 @@
   updateClock();
   setInterval(updateClock, 15000);
   renderQuickStaffGrid();
-  startCloudSync(true);
+  initLinuxServerSync().then((ok) => {
+    if (!ok) startCloudSync(true);
+  });
 
   if (currentUser) {
     signInUser(currentUser);
